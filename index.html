@@ -1473,6 +1473,7 @@ video.addEventListener("playing", function() {
         blackScreen.style.display = 'none';
         blackScreen.classList.remove('fade-out');
     }, 400);
+    showAllControls(); // <-- Reinicia el temporizador cuando el TV ya empezó a reproducir
 });
 video.addEventListener("pause", function() {
     savePlaybackProgress(true);
@@ -1909,7 +1910,10 @@ function showAllControls() {
     var delay = isTV ? 6000 : 3000;
     hideTimer = setTimeout(function() {
         var menuOpen = settingsContainer.classList.contains('active') || volumeContainer.classList.contains('active');
-        if (!mouseOverUI && !video.paused && !menuOpen && (!isTV || playbackStarted)) {
+        var esIframeExt = (tipoCont === 'drive' || tipoCont === 'embed');
+        var listoParaOcultar = esIframeExt || (!video.paused && (!isTV || playbackStarted));
+
+        if ((isTV || !mouseOverUI) && !menuOpen && listoParaOcultar) {
             controls.classList.remove("show");
             centerPlay.classList.remove("visible");
             settingsContainer.classList.remove('active');
@@ -2327,7 +2331,7 @@ function prepararPeliculaEnSegundoPlano(autoPlayNow) {
         iframe.src = driveUrl + (driveUrl.includes('?') ? '&' : '?') + 'autoplay=1';
         if (isTV || isInIframe) {
             controls.style.display = 'block';
-            controls.classList.add('show');
+            showAllControls();
             if (pr) pr.style.display = 'none';
             if (rewBtn) rewBtn.style.display = 'none';
             if (fwdBtn) fwdBtn.style.display = 'none';
@@ -2352,7 +2356,7 @@ function prepararPeliculaEnSegundoPlano(autoPlayNow) {
         iframe.src = videoUrl;
         if (isTV || isInIframe) {
             controls.style.display = 'block';
-            controls.classList.add('show');
+            showAllControls();
            if (pr) pr.style.display = 'none';
             if (rewBtn) rewBtn.style.display = 'none';
             if (fwdBtn) fwdBtn.style.display = 'none';
